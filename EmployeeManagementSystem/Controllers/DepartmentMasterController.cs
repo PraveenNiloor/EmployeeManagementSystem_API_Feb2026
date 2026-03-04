@@ -1,4 +1,5 @@
 ﻿using EmployeeManagementSystem.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,6 +10,7 @@ namespace EmployeeManagementSystem.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [EnableCors("AllowAll")]
+    [Authorize]
     public class DepartmentMasterController : ControllerBase
     {
         private readonly EmployeeDbContext employeeDbContext;

@@ -1,4 +1,5 @@
 ﻿using EmployeeManagementSystem.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,6 +10,7 @@ namespace EmployeeManagementSystem.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [EnableCors("AllowAll")]
+    [Authorize]
     public class EmployeeMasterController : ControllerBase
     {
         private readonly EmployeeDbContext _context;
@@ -25,11 +27,11 @@ namespace EmployeeManagementSystem.Controllers
         // =====================================================
         [HttpGet("getAllEmployees")]
         public async Task<IActionResult> GetAll(
-      string? search,
-      string? sortBy = "EmpId",
-      string? sortOrder = "asc",
-      int pageNumber = 1,
-      int pageSize = 10)
+              string? search,
+              string? sortBy = "EmpId",
+              string? sortOrder = "asc",
+              int pageNumber = 1,
+              int pageSize = 10)
         {
             try
             {
@@ -37,8 +39,10 @@ namespace EmployeeManagementSystem.Controllers
                 // Join Employee -> Designation -> Department
                 // -------------------------------------------------------
                 var query = from e in _context.Employees
-                            join d in _context.Designations on e.DesignationId equals d.DesignationId
-                            join dept in _context.Departments on d.DeptId equals dept.DeptId
+                            join d in _context.Designations on
+                            e.DesignationId equals d.DesignationId
+                            join dept in _context.Departments on
+                            d.DeptId equals dept.DeptId
                             select new
                             {
                                 e.EmpId,
@@ -123,6 +127,7 @@ namespace EmployeeManagementSystem.Controllers
                 return StatusCode(500, $"Server Error: {ex.Message}");
             }
         }
+
 
         // =====================================================
         // GET BY ID
@@ -286,48 +291,17 @@ namespace EmployeeManagementSystem.Controllers
             }
         }
 
-        [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginModel model)
-        {
-            try
-            {
-                if (!ModelState.IsValid)
-                    return BadRequest(ModelState);
 
-                var user = await _context.Employees
-                    .FirstOrDefaultAsync(e => e.Email.ToLower() == model.Email.ToLower()  && e.MobileNo == model.MobileNo);
+        // Fix the type mismatch issue by ensuring the correct type is used in the DbSet definition.
+        // Update the EmployeeDbContext class to use the correct type for the Employees DbSet.
 
-                if (user == null)
-                    return Unauthorized("Invalid email or password.");
+        //public class EmployeeDbContext : DbContext
+        //{
+        //    public DbSet<Employee> Employees { get; set; } // Change 'Employeemange' to 'Employee'
+        //    public DbSet<Department> Departments { get; set; }
+        //    public DbSet<Designation> Designations { get; set; }
+        //}
+        // "DBcon": "Server=DESKTOP-DJ7T418\\SQLEXPRESS;Database=DEVDB;Trusted_connection=true;TrustServerCertificate=true;"
 
-                // Simple password check (Plain text - Not recommended for production)
-              
-
-                return Ok(new
-                {
-                    message = "Login successful",
-                    UserId = user.EmpId,
-                    Name = user.Name,
-                    Email = user.Email,
-                    MobileNo = user.MobileNo,
-                    Role = user.role,
-                });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, ex.Message);
-            }
-        }
     }
-    // Fix the type mismatch issue by ensuring the correct type is used in the DbSet definition.
-    // Update the EmployeeDbContext class to use the correct type for the Employees DbSet.
-
-    //public class EmployeeDbContext : DbContext
-    //{
-    //    public DbSet<Employee> Employees { get; set; } // Change 'Employeemange' to 'Employee'
-    //    public DbSet<Department> Departments { get; set; }
-    //    public DbSet<Designation> Designations { get; set; }
-    //}
-    // "DBcon": "Server=DESKTOP-DJ7T418\\SQLEXPRESS;Database=DEVDB;Trusted_connection=true;TrustServerCertificate=true;"
-
 }

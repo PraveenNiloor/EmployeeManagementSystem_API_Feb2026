@@ -14,6 +14,7 @@ namespace EmployeeManagementSystem.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [EnableCors("AllowAll")]
+    [Authorize]
     public class EmployeeManageController : ControllerBase
     {
 
